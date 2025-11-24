@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+- phpMyAdmin XML Dump
+- version 5.2.1
+- https://www.phpmyadmin.net
+-
+- Servidor: 127.0.0.1
+- Tiempo de generación: 24-11-2025 a las 15:16:09
+- Versión del servidor: 10.4.32-MariaDB
+- Versión de PHP: 8.0.30
+-->
+
+<pma_xml_export version="1.0" xmlns:pma="https://www.phpmyadmin.net/some_doc_url/">
+    <!--
+    - Structure schemas
+    -->
+    <pma:structure_schemas>
+        <pma:database name="bike_store" collation="utf8mb4_general_ci" charset="utf8mb4">
+            <pma:table name="categorias">
+                CREATE TABLE `categorias` (
+                  `category_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `descripcion` varchar(100) NOT NULL,
+                  PRIMARY KEY (`category_id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="customers">
+                CREATE TABLE `customers` (
+                  `customer_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `first_name` varchar(100) NOT NULL,
+                  `last_name` varchar(100) NOT NULL,
+                  `imagen` varchar(250) DEFAULT NULL,
+                  `phone` varchar(25) DEFAULT NULL,
+                  `email` varchar(100) NOT NULL,
+                  `street` varchar(50) DEFAULT NULL,
+                  `city` varchar(50) DEFAULT NULL,
+                  `state` varchar(25) DEFAULT NULL,
+                  PRIMARY KEY (`customer_id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="facturas">
+                CREATE TABLE `facturas` (
+                  `factura_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `order_id` int(11) NOT NULL,
+                  `factura_numero` varchar(50) NOT NULL,
+                  `fecha_emision` date NOT NULL,
+                  `total_amount` decimal(10,2) NOT NULL,
+                  `estado` enum('pendiente','pagado','anulado') NOT NULL DEFAULT 'pendiente',
+                  PRIMARY KEY (`factura_id`),
+                  KEY `fk_order` (`order_id`),
+                  CONSTRAINT `fk_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`) ON DELETE CASCADE ON UPDATE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="factura_detalles">
+                CREATE TABLE `factura_detalles` (
+                  `factura_detalle_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `factura_id` int(11) NOT NULL,
+                  `product_id` int(11) NOT NULL,
+                  `cantidad` int(11) NOT NULL,
+                  `precio_unitario` decimal(10,2) NOT NULL,
+                  `subtotal` decimal(10,2) NOT NULL,
+                  PRIMARY KEY (`factura_detalle_id`),
+                  KEY `fk_factura` (`factura_id`),
+                  KEY `fk_productos` (`product_id`),
+                  CONSTRAINT `fk_factura` FOREIGN KEY (`factura_id`) REFERENCES `facturas` (`factura_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+                  CONSTRAINT `fk_productos` FOREIGN KEY (`product_id`) REFERENCES `productos` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="orders">
+                CREATE TABLE `orders` (
+                  `order_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `customer_id` int(11) NOT NULL,
+                  `order_date` date NOT NULL,
+                  `user_id` int(11) NOT NULL,
+                  `estado` varchar(25) NOT NULL DEFAULT 'Pendiente',
+                  `total_amount` decimal(10,2) NOT NULL,
+                  `payment_method` varchar(50) DEFAULT 'efectivo',
+                  `invoice_sent` tinyint(1) DEFAULT 0,
+                  `cliente_nombre` varchar(100) DEFAULT '' COMMENT 'Nombre del cliente',
+                  `cliente_email` varchar(100) DEFAULT '',
+                  `cliente_telefono` varchar(20) DEFAULT '',
+                  `cliente_direccion` varchar(255) DEFAULT '',
+                  `total` decimal(10,2) DEFAULT 0.00,
+                  `fecha_creacion` datetime DEFAULT current_timestamp(),
+                  `metodo_pago` varchar(50) DEFAULT NULL COMMENT 'Método de pago',
+                  PRIMARY KEY (`order_id`),
+                  KEY `fk_customer` (`customer_id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="order_items">
+                CREATE TABLE `order_items` (
+                  `order_item_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `order_id` int(11) NOT NULL,
+                  `product_id` int(11) NOT NULL,
+                  `quantity` int(11) NOT NULL,
+                  `price` decimal(10,2) NOT NULL,
+                  `subtotal` decimal(10,2) GENERATED ALWAYS AS (`quantity` * `price`) STORED,
+                  `discount` decimal(5,2) DEFAULT 0.00 COMMENT 'Descuento aplicado al item',
+                  PRIMARY KEY (`order_item_id`),
+                  KEY `order_id` (`order_id`),
+                  KEY `product_id` (`product_id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="productos">
+                CREATE TABLE `productos` (
+                  `product_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `product_name` varchar(200) NOT NULL,
+                  `model_year` smallint(6) NOT NULL,
+                  `price` decimal(10,2) NOT NULL,
+                  `imagen` varchar(255) DEFAULT NULL,
+                  `category_id` int(11) NOT NULL,
+                  `create_date` date DEFAULT NULL,
+                  `image` varchar(255) DEFAULT NULL,
+                  `discount` decimal(10,2) DEFAULT 0.00,
+                  PRIMARY KEY (`product_id`),
+                  KEY `fk_categories` (`category_id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="stocks">
+                CREATE TABLE `stocks` (
+                  `stock_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `store_id` int(11) DEFAULT NULL,
+                  `product_id` int(11) DEFAULT NULL,
+                  `quantity` int(11) DEFAULT 0,
+                  PRIMARY KEY (`stock_id`),
+                  KEY `product_id` (`product_id`),
+                  KEY `store_id` (`store_id`),
+                  CONSTRAINT `stocks_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `productos` (`product_id`) ON DELETE CASCADE,
+                  CONSTRAINT `stocks_ibfk_3` FOREIGN KEY (`store_id`) REFERENCES `stores` (`store_id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="stores">
+                CREATE TABLE `stores` (
+                  `store_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `store_name` varchar(255) NOT NULL,
+                  `phone` varchar(25) DEFAULT NULL,
+                  `email` varchar(255) DEFAULT NULL,
+                  `street` varchar(255) DEFAULT NULL,
+                  `city` varchar(50) DEFAULT NULL,
+                  `state` varchar(50) DEFAULT NULL,
+                  `zip_code` varchar(15) DEFAULT NULL,
+                  `status` enum('activa','anulada') DEFAULT 'activa',
+                  `is_active` tinyint(1) DEFAULT 1,
+                  PRIMARY KEY (`store_id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+            <pma:table name="usuarios">
+                CREATE TABLE `usuarios` (
+                  `user_id` int(11) NOT NULL AUTO_INCREMENT,
+                  `usuario` varchar(50) NOT NULL,
+                  `password` varchar(255) NOT NULL,
+                  `email` varchar(100) DEFAULT NULL,
+                  `role` enum('admin','user') DEFAULT 'user',
+                  PRIMARY KEY (`user_id`)
+                ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+            </pma:table>
+        </pma:database>
+    </pma:structure_schemas>
+
+    <!--
+    - Base de datos: 'bike_store'
+    -->
+    <database name="bike_store">
+        <!-- Tabla categorias -->
+        <table name="categorias">
+            <column name="category_id">3</column>
+            <column name="descripcion">Montero 2</column>
+        </table>
+        <table name="categorias">
+            <column name="category_id">4</column>
+            <column name="descripcion">Ryders</column>
+        </table>
+        <table name="categorias">
+            <column name="category_id">5</column>
+            <column name="descripcion">Torrez Ryker</column>
+        </table>
+        <!-- Tabla customers -->
+        <table name="customers">
+            <column name="customer_id">1</column>
+            <column name="first_name">Delsy Noelia</column>
+            <column name="last_name">Cuellar chung</column>
+            <column name="imagen">/bike_storev1/uploads/customers/Screenshot 2025-11-20 090038.png</column>
+            <column name="phone">77974161</column>
+            <column name="email">noeliachung270@gmail.com</column>
+            <column name="street">Satelite Norte</column>
+            <column name="city">santa cruz</column>
+            <column name="state">Bolivia</column>
+        </table>
+        <table name="customers">
+            <column name="customer_id">2</column>
+            <column name="first_name">Camila</column>
+            <column name="last_name">Melgar</column>
+            <column name="imagen">/bike_storev1/uploads/customers/Screenshot 2025-11-20 090038.png</column>
+            <column name="phone">77974161</column>
+            <column name="email">camilamelgar@gmail.com</column>
+            <column name="street">Satelite Norte</column>
+            <column name="city">santa cruz</column>
+            <column name="state">bolivia</column>
+        </table>
+        <!-- Tabla facturas -->
+        <!-- Tabla factura_detalles -->
+        <!-- Tabla orders -->
+        <table name="orders">
+            <column name="order_id">1</column>
+            <column name="customer_id">1</column>
+            <column name="order_date">2025-11-24</column>
+            <column name="user_id">0</column>
+            <column name="estado">Pendiente</column>
+            <column name="total_amount">0.00</column>
+            <column name="payment_method">efectivo</column>
+            <column name="invoice_sent">0</column>
+            <column name="cliente_nombre"></column>
+            <column name="cliente_email"></column>
+            <column name="cliente_telefono"></column>
+            <column name="cliente_direccion"></column>
+            <column name="total">0.00</column>
+            <column name="fecha_creacion">2025-11-24 08:57:57</column>
+            <column name="metodo_pago">NULL</column>
+        </table>
+        <table name="orders">
+            <column name="order_id">2</column>
+            <column name="customer_id">2</column>
+            <column name="order_date">0000-00-00</column>
+            <column name="user_id">0</column>
+            <column name="estado">pendiente</column>
+            <column name="total_amount">0.00</column>
+            <column name="payment_method">efectivo</column>
+            <column name="invoice_sent">0</column>
+            <column name="cliente_nombre">admin</column>
+            <column name="cliente_email">noeliachung270@gmail.com</column>
+            <column name="cliente_telefono">77974161</column>
+            <column name="cliente_direccion">Satelite Norte</column>
+            <column name="total">800.00</column>
+            <column name="fecha_creacion">2025-11-24 08:58:45</column>
+            <column name="metodo_pago">efectivo</column>
+        </table>
+        <table name="orders">
+            <column name="order_id">3</column>
+            <column name="customer_id">3</column>
+            <column name="order_date">0000-00-00</column>
+            <column name="user_id">0</column>
+            <column name="estado">pendiente</column>
+            <column name="total_amount">0.00</column>
+            <column name="payment_method">efectivo</column>
+            <column name="invoice_sent">0</column>
+            <column name="cliente_nombre">chung</column>
+            <column name="cliente_email">noeliachung270@gmail.com</column>
+            <column name="cliente_telefono">77974161</column>
+            <column name="cliente_direccion">Satelite Norte</column>
+            <column name="total">582.00</column>
+            <column name="fecha_creacion">2025-11-24 09:45:03</column>
+            <column name="metodo_pago">transferencia</column>
+        </table>
+        <!-- Tabla order_items -->
+        <table name="order_items">
+            <column name="order_item_id">40</column>
+            <column name="order_id">26</column>
+            <column name="product_id">1</column>
+            <column name="quantity">1</column>
+            <column name="price">500.00</column>
+            <column name="discount">20.00</column>
+        </table>
+        <table name="order_items">
+            <column name="order_item_id">41</column>
+            <column name="order_id">1</column>
+            <column name="product_id">2</column>
+            <column name="quantity">1</column>
+            <column name="price">1000.00</column>
+            <column name="discount">20.00</column>
+        </table>
+        <table name="order_items">
+            <column name="order_item_id">42</column>
+            <column name="order_id">2</column>
+            <column name="product_id">2</column>
+            <column name="quantity">1</column>
+            <column name="price">800.00</column>
+            <column name="discount">0.00</column>
+        </table>
+        <table name="order_items">
+            <column name="order_item_id">43</column>
+            <column name="order_id">3</column>
+            <column name="product_id">3</column>
+            <column name="quantity">1</column>
+            <column name="price">582.00</column>
+            <column name="discount">0.00</column>
+        </table>
+        <!-- Tabla productos -->
+        <table name="productos">
+            <column name="product_id">1</column>
+            <column name="product_name">Monteros</column>
+            <column name="model_year">0</column>
+            <column name="price">500.00</column>
+            <column name="imagen">NULL</column>
+            <column name="category_id">3</column>
+            <column name="create_date">NULL</column>
+            <column name="image">../uploads/images.jfif</column>
+            <column name="discount">20.00</column>
+        </table>
+        <table name="productos">
+            <column name="product_id">2</column>
+            <column name="product_name">bicicleta </column>
+            <column name="model_year">0</column>
+            <column name="price">1000.00</column>
+            <column name="imagen">NULL</column>
+            <column name="category_id">5</column>
+            <column name="create_date">NULL</column>
+            <column name="image">/bike_storev1/uploads/Screenshot 2025-11-20 090038.png</column>
+            <column name="discount">20.00</column>
+        </table>
+        <table name="productos">
+            <column name="product_id">3</column>
+            <column name="product_name">Montero</column>
+            <column name="model_year">0</column>
+            <column name="price">600.00</column>
+            <column name="imagen">NULL</column>
+            <column name="category_id">5</column>
+            <column name="create_date">NULL</column>
+            <column name="image">/bike_storev1/uploads/Screenshot 2025-11-20 090038.png</column>
+            <column name="discount">3.00</column>
+        </table>
+        <!-- Tabla stocks -->
+        <table name="stocks">
+            <column name="stock_id">6</column>
+            <column name="store_id">1</column>
+            <column name="product_id">2</column>
+            <column name="quantity">10</column>
+        </table>
+        <table name="stocks">
+            <column name="stock_id">7</column>
+            <column name="store_id">1</column>
+            <column name="product_id">3</column>
+            <column name="quantity">20</column>
+        </table>
+        <table name="stocks">
+            <column name="stock_id">8</column>
+            <column name="store_id">1</column>
+            <column name="product_id">1</column>
+            <column name="quantity">8</column>
+        </table>
+        <table name="stocks">
+            <column name="stock_id">9</column>
+            <column name="store_id">3</column>
+            <column name="product_id">2</column>
+            <column name="quantity">10</column>
+        </table>
+        <table name="stocks">
+            <column name="stock_id">10</column>
+            <column name="store_id">3</column>
+            <column name="product_id">3</column>
+            <column name="quantity">30</column>
+        </table>
+        <table name="stocks">
+            <column name="stock_id">11</column>
+            <column name="store_id">3</column>
+            <column name="product_id">1</column>
+            <column name="quantity">10</column>
+        </table>
+        <!-- Tabla stores -->
+        <table name="stores">
+            <column name="store_id">1</column>
+            <column name="store_name">Dismac</column>
+            <column name="phone">66892379</column>
+            <column name="email">dismacbolivia@gmail.com</column>
+            <column name="street">Parque Indsutrial</column>
+            <column name="city">santa cruz</column>
+            <column name="state">bolivia</column>
+            <column name="zip_code">591</column>
+            <column name="status">activa</column>
+            <column name="is_active">1</column>
+        </table>
+        <table name="stores">
+            <column name="store_id">2</column>
+            <column name="store_name">Tienda Amiga</column>
+            <column name="phone">77678358</column>
+            <column name="email">tiendaamiga@gmail.com</column>
+            <column name="street">Parque Indsutrial calle/2</column>
+            <column name="city">santa cruz</column>
+            <column name="state">bolivia</column>
+            <column name="zip_code">591</column>
+            <column name="status">activa</column>
+            <column name="is_active">1</column>
+        </table>
+        <table name="stores">
+            <column name="store_id">3</column>
+            <column name="store_name">Dismac2</column>
+            <column name="phone">4535463643</column>
+            <column name="email">noeliachung270@gmail.com</column>
+            <column name="street">Parque Indsutrial</column>
+            <column name="city">santa cruz</column>
+            <column name="state">bolivia</column>
+            <column name="zip_code">591</column>
+            <column name="status">activa</column>
+            <column name="is_active">1</column>
+        </table>
+        <!-- Tabla usuarios -->
+        <table name="usuarios">
+            <column name="user_id">2</column>
+            <column name="usuario">admin</column>
+            <column name="password">$2y$10$yhjMLd7Hz5IErOf4nWkvpOP8p0lsJN8EBHHFsJnAmgznYvqt5aw/C</column>
+            <column name="email">noeliachung270@gmail.com</column>
+            <column name="role">admin</column>
+        </table>
+        <table name="usuarios">
+            <column name="user_id">3</column>
+            <column name="usuario">chung</column>
+            <column name="password">$2y$10$sJdzAseUzgjHHfZN.SRnFeidhLjiv8LzDOAFVymA3Qu/wLiEfP0qm</column>
+            <column name="email">noeliachung270@gmail.com</column>
+            <column name="role">user</column>
+        </table>
+    </database>
+</pma_xml_export>
