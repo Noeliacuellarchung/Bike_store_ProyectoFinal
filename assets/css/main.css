@@ -1,0 +1,39 @@
+/* Estilos globales y ajustes responsivos mínimos */
+
+body {
+    background-color: #f8f9fa;
+}
+
+.card-form {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+@media (max-width: 576px) {
+    .card-form {
+        padding: 1rem;
+        margin: 0 0.5rem;
+    }
+}
+
+.table-responsive-custom {
+    overflow-x: auto;
+}
+
+/* Navbar tweaks */
+.navbar-brand { font-weight: 600; }
+
+/* Footer tweaks */
+footer { font-size: .9rem; }
+
+/* Make images responsive across the app */
+img.img-fluid { max-width: 100%; height: auto; }
+
+/* Form card spacing */
+.form-card { background: #fff; border-radius: .5rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.05); }
+
+/* Product image sizes */
+.product-thumb { max-width: 100px; }
+.product-thumb-lg { max-width: 200px; }
+
+

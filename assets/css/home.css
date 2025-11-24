@@ -1,0 +1,225 @@
+/* assets/css/home.css */
+
+/* 1. FUENTES Y VARIABLES DE COLOR (TEMA CLARO Y VIBRANTE) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root {
+    --primary-color: #007BFF; /* Un azul vibrante y moderno */
+    --secondary-color: #6c757d; /* Gris secundario para texto */
+    --background-color: #F8F9FA; /* Fondo gris muy claro */
+    --surface-color: #FFFFFF; /* Blanco para tarjetas y superficies */
+    --text-color: #212529; /* Texto oscuro para legibilidad */
+    --border-color: #dee2e6;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --border-radius: 12px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-color);
+    background-color: var(--background-color);
+}
+
+/* 2. HERO SECTION (DISEÑO SPLIT) */
+.hero-section {
+    background-color: var(--surface-color);
+    padding: 60px 0;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    min-height: 80vh;
+}
+
+.hero-content {
+    animation: slideInFromLeft 1s ease-out;
+}
+
+.hero-section h1 {
+    font-size: 3.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    color: var(--text-color);
+}
+
+.hero-section p {
+    font-size: 1.2rem;
+    color: var(--secondary-color);
+    margin-bottom: 40px;
+    max-width: 500px;
+}
+
+.cta-button {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 15px 35px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+}
+
+.cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.4);
+}
+
+.hero-image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 1.5s ease-out;
+}
+
+.hero-image {
+    max-width: 100%;
+    border-radius: var(--border-radius);
+}
+
+/* 3. TÍTULO DE SECCIÓN */
+.section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 60px;
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    width: 80px;
+    height: 4px;
+    background: var(--primary-color);
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+/* 4. TARJETAS DE CATEGORÍA */
+.category-card-new {
+    background: var(--surface-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.category-card-new:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-color);
+}
+
+.category-icon-new {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    transition: transform 0.3s ease;
+}
+
+.category-card-new:hover .category-icon-new {
+    transform: scale(1.2);
+}
+
+/* 5. TARJETAS DE PRODUCTO */
+.product-card {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-lg);
+}
+
+.product-card .card-img-top {
+    height: 220px;
+    object-fit: cover;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.product-card .card-body {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card .card-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-color);
+    margin-bottom: 10px;
+}
+
+.product-card .card-text {
+    color: var(--secondary-color);
+    font-size: 0.9rem;
+    flex-grow: 1;
+}
+
+.product-card .btn-outline-primary {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    border-radius: 30px;
+    font-weight: 600;
+    padding: 8px 16px;
+}
+
+.product-card .btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.product-card .text-primary {
+    color: var(--primary-color) !important;
+}
+
+/* 6. SECCIONES Y FONDOS */
+.bg-light {
+    background-color: #F0F2F5 !important; /* Un gris ligeramente más oscuro para contraste */
+}
+
+/* 7. ANIMACIONES */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInFromLeft {
+    from { transform: translateX(-50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* 8. AJUSTES RESPONSIVE */
+@media (max-width: 768px) {
+    .hero-section {
+        text-align: center;
+        padding: 40px 0;
+    }
+    .hero-section h1 {
+        font-size: 2.8rem;
+    }
+    .hero-image-container {
+        margin-top: 40px;
+    }
+}
